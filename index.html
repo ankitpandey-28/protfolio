@@ -37,6 +37,7 @@ a{color:inherit;text-decoration:none}
 
 /* card that sits inside the open container (positioned from the 3D projection) */
 .card{position:absolute;z-index:3;pointer-events:none;display:flex;flex-direction:column;justify-content:center;padding:0 calc(42*var(--c)) 0 calc(42*var(--c));--c:1px}
+.card:not(.on){visibility:hidden;pointer-events:none}
 .card>*{opacity:0;transform:translateY(calc(10*var(--c)));transition:opacity .28s ease-out,transform .38s cubic-bezier(.22,1,.36,1)}
 .card.on>*{opacity:1;transform:none}
 .card.on>*:nth-child(2){transition-delay:.06s}
@@ -92,11 +93,12 @@ html.ready .rv{opacity:1}
 
 /* Overflowing project cards scroll within the open container. */
 .card>*{flex-shrink:0}.card .sections{max-height:none;overflow:visible}
-.card{overflow-x:hidden;overflow-y:auto;pointer-events:auto;overscroll-behavior:contain;scrollbar-width:none;scrollbar-color:transparent transparent;padding-bottom:max(24px,calc(28*var(--c)));}
-.card::-webkit-scrollbar{display:none;width:0}
-.card.scrollable:not(.scrolled)::after{content:"SCROLL ↓";position:sticky;display:inline-flex;align-self:flex-end;width:max-content;max-width:100%;flex:0 0 auto;bottom:4px;margin-top:auto;margin-right:calc(6*var(--c));padding:4px 8px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(26,29,43,.82);font-size:9px;font-weight:800;letter-spacing:.08em;white-space:nowrap;pointer-events:none}
+.card{overflow-x:hidden;overflow-y:auto;pointer-events:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.72) rgba(255,255,255,.12);padding:calc(12*var(--c)) calc(30*var(--c)) calc(12*var(--c)) calc(24*var(--c));}
+.card::-webkit-scrollbar{width:max(3px,calc(5*var(--c)))}
+.card::-webkit-scrollbar-track{background:rgba(255,255,255,.12);border-radius:999px}
+.card::-webkit-scrollbar-thumb{background:rgba(255,255,255,.72);border-radius:999px}
 
-.sound{appearance:none;border:1px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(31,46,92,.12);color:#fff;padding:7px 12px;min-height:30px;font:800 max(10px,calc(11px*var(--n)))/1 Manrope,system-ui,sans-serif;letter-spacing:.12em;white-space:nowrap;cursor:pointer;transition:background .2s,opacity .2s}
+.sound{appearance:none;width:38px;height:38px;padding:0;display:grid;place-items:center;border:1px solid rgba(255,255,255,.7);border-radius:50%;background:rgba(31,46,92,.12);color:#fff;font:700 17px/1 Manrope,system-ui,sans-serif;cursor:pointer;transition:background .2s,opacity .2s}
 .sound:hover{background:rgba(31,46,92,.28)}.sound:focus-visible{outline:2px solid #fff;outline-offset:3px}
 </style>
 <script>document.documentElement.classList.add('js')</script>
@@ -112,7 +114,7 @@ html.ready .rv{opacity:1}
     <nav class="links rv" aria-label="Main">
       <a href="#work" data-box="work">projects</a><a href="#about" data-box="about">about</a><a href="#process" data-box="process">experience</a><a href="#contact" data-box="hello">contact</a>
     </nav>
-    <button class="sound rv" id="soundToggle" type="button" aria-pressed="false" aria-label="Turn background music on">♫ SOUND OFF</button>
+    <button class="sound rv" id="soundToggle" type="button" aria-pressed="false" aria-label="Play background music" title="Play music">▶</button>
   </header>
 
   <div class="pill rv">Pick a container ↓</div>
@@ -142,7 +144,7 @@ const C = {
 };
 const CONTAINERS = [
   { id:'process', label:['PROCESS'], color:C.ivory, ink:C.navy, size:'std',
-    pos:[352,575,34], rot:[.22,-.52,.27],
+    pos:[310,575,34], rot:[.22,-.52,.27],
     card:{eb:'03 / Experience · TIMKEN', h:'Better by <em>20%.</em>', p:'DET Intern · 2023–24. Worked with Quality Control and Assembly to analyze defects and improve workflows, contributing to a 20% gain in operational efficiency.', chips:['Quality analysis','Process improvement']} },
   { id:'work', label:['THE','WORK'], color:C.navy, ink:'#FFFFFF', size:'hero',
     pos:[676,620,0], rot:[.14,.06,0],
@@ -157,13 +159,13 @@ const CONTAINERS = [
     pos:[556,410,-14], rot:[.18,.14,0],
     card:{eb:'05 / Technologies', h:'Tools I <em>use.</em>', chips:['React','Next.js','TypeScript','Python','FastAPI','REST APIs','WebRTC','WebSockets','SQLite','MySQL','Tailwind CSS','Git']} },
   { id:'hello', label:['SAY','HELLO'], color:C.sky, ink:'#FFFFFF', size:'std',
-    pos:[792,474,-40], rot:[.24,-.2,-.4],
+    pos:[748,452,-40], rot:[.18,-.2,-.24],
     card:{eb:'06 / Patiala, India', h:'Let’s make <em>it real.</em>', p:'Open to software and full-stack development opportunities.', mail:'ankitpandey2809@gmail.com', links:[['Call','tel:+919931082500'],['LinkedIn','https://www.linkedin.com/in/ankitpandey28/'],['GitHub','https://github.com/ankitpandey-28']]} },
   { id:'do', label:['WHAT','I DO'], color:C.navy, ink:'#FFFFFF', size:'std',
-    pos:[1000,592,28], rot:[.22,-.4,-.4],
+    pos:[1015,600,28], rot:[.18,-.4,-.3],
     card:{eb:'04 / Focus', h:'From API to <em>interface.</em>', p:'I build responsive web apps, secure backend APIs, and real-time product experiences.', chips:['Backend development','Responsive UI','Authentication','Real-time apps']} },
   { id:'archive', label:['ARCHIVE'], color:C.mustard, ink:'#FFFFFF', size:'std',
-    pos:[1196,616,120], rot:[.2,-.28,-.32],
+    pos:[1260,638,120], rot:[.2,-.28,-.32],
     card:{eb:'07 / Beyond the screen', h:'Curious by <em>nature.</em>', p:'Cybersecurity fundamentals · Cisco. FastAPI backend development · Udemy.', chips:['District cricket team','GK Olympiad winner'], links:[['FastAPI certificate','https://www.udemy.com/certificate/UC-757683ba-e9df-43ab-86ba-7b157ef0c5af/'],['Cybersecurity credential','https://www.credly.com/badges/2375f378-397f-45eb-ac80-989f398bed71']] } },
 ];
 const SIZES = { std:{L:252,H:104,D:104}, hero:{L:430,H:158,D:140}, cube:{L:142,H:96,D:112} };
@@ -559,30 +561,32 @@ function swingOut(b){
   if(REDUCED) return;
   tween(.7, t=>{ state.swing=.03*Math.sin(t*Math.PI*3)*(1-t); }, t=>t).then(()=>state.swing=0);
 }
-async function closeAndLower(b){
-  cardEl.classList.remove('on');
+async function closeAndLower(b, continueToNext=false){
+  cardEl.classList.remove('on','scrollable','scrolled');
   pillEl.classList.remove('away');
   await tween(.17, t=>setDoors(b,1-t), E.inQuad);
   await wait(.06);
   const p0=b.g.position.clone(), q0=b.g.quaternion.clone(), s0=b.g.scale.x;
   setTimeout(()=>restoreDependents(b), REDUCED?0:240);
-  await tween(.42, t=>{
+  await tween(continueToNext?.32:.42, t=>{
     b.g.position.lerpVectors(p0, b.homeP, t);
     b.g.quaternion.slerpQuaternions(q0, b.homeQ, t);
     b.g.scale.setScalar(s0+(1-s0)*t);
   }, E.inOutQuad);
   // little landing bounce
-  await tween(.2, t=>{ b.g.position.y=b.homeP.y+Math.sin(t*Math.PI)*(1-t)*5; }, t=>t);
+  if(!continueToNext) await tween(.2, t=>{ b.g.position.y=b.homeP.y+Math.sin(t*Math.PI)*(1-t)*5; }, t=>t);
   b.g.position.copy(b.homeP);
   castShadows(b,true);
   state.held=null;
-  const topY=V.railY-TROLLEY_DROP, L0=topY-attachPoint(b).y-SPREADER_H;
-  state.cableLen=L0;
-  await tween(.3, t=>{ state.cableLen=L0+(118-L0)*t; }, E.outQuad);
+  if(!continueToNext){
+    const topY=V.railY-TROLLEY_DROP, L0=topY-attachPoint(b).y-SPREADER_H;
+    state.cableLen=L0;
+    await tween(.3, t=>{ state.cableLen=L0+(118-L0)*t; }, E.outQuad);
+  }
 }
 async function handle(b){
   if(state.open===b){ await closeAndLower(b); state.open=null; return; }
-  if(state.open){ const o=state.open; state.open=null; await closeAndLower(o); }
+  if(state.open){ const o=state.open; state.open=null; await closeAndLower(o,true); }
   await pickUp(b); state.open=b;
 }
 async function request(b){
@@ -644,11 +648,11 @@ const bgMusic=document.getElementById('bgMusic');
 bgMusic.volume=.28;
 soundButton.addEventListener('click',async()=>{
   if(bgMusic.paused){
-    try{await bgMusic.play();soundButton.textContent='♫ SOUND ON';soundButton.setAttribute('aria-pressed','true');soundButton.setAttribute('aria-label','Turn background music off')}
-    catch{soundButton.textContent='♫ TRY AGAIN';soundButton.setAttribute('aria-label','Play background music')}
-  }else{bgMusic.pause();soundButton.textContent='♫ SOUND OFF';soundButton.setAttribute('aria-pressed','false');soundButton.setAttribute('aria-label','Turn background music on')}
+    try{await bgMusic.play();soundButton.textContent='Ⅱ';soundButton.setAttribute('aria-pressed','true');soundButton.setAttribute('aria-label','Pause background music');soundButton.title='Pause music'}
+    catch{soundButton.textContent='▶';soundButton.setAttribute('aria-label','Play background music')}
+  }else{bgMusic.pause();soundButton.textContent='▶';soundButton.setAttribute('aria-pressed','false');soundButton.setAttribute('aria-label','Play background music');soundButton.title='Play music'}
 });
-bgMusic.addEventListener('ended',()=>{soundButton.textContent='♫ SOUND OFF';soundButton.setAttribute('aria-pressed','false');soundButton.setAttribute('aria-label','Turn background music on')});
+bgMusic.addEventListener('ended',()=>{soundButton.textContent='▶';soundButton.setAttribute('aria-pressed','false');soundButton.setAttribute('aria-label','Play background music');soundButton.title='Play music'});
 
 /* ---------- entrance: one timeline, once ---------- */
 const rv=[...document.querySelectorAll('.rv')];
