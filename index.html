@@ -72,9 +72,11 @@ a{color:inherit;text-decoration:none}
 .card .links{position:static;left:auto;transform:none;display:flex;flex-wrap:wrap;gap:calc(7*var(--c));margin-top:calc(8*var(--c))}
 .card .links a{pointer-events:auto;font-size:max(10px,calc(11px*var(--c)));font-weight:800;text-decoration:underline}
 .card.tight h2{font-size:16px;margin-top:4px}.card.tight p,.card.tight .chips,.card.tight .mail{margin-top:6px}
-.pill{transition:opacity .25s ease}.pill.away{opacity:0!important}
+.pill{transition:opacity .25s ease,visibility 0s;pointer-events:none}.pill.away{opacity:0!important}
+/* first-visit hint only: gone for good once a container has been opened */
+.pill.done{opacity:0!important;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
 /* instruction sits just above the pile it refers to */
-.pill{left:50%;right:auto;transform:translateX(-50%);top:calc(var(--pileTop,50vh) - 48*var(--n))}
+.pill{left:50%;right:auto;transform:translateX(-50%);top:calc(var(--pileTop,50vh) - 62*var(--n))}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 /* keyboard menu: hidden until focused, then shown as labelled pills */
 #menu:focus-within{z-index:6;left:max(20px,calc(36*var(--n)) + env(safe-area-inset-left));bottom:calc(64*var(--n) + env(safe-area-inset-bottom));width:auto;height:auto;margin:0;clip:auto;clip-path:none;overflow:visible;display:flex;flex-wrap:wrap;gap:8px;white-space:normal}
@@ -142,7 +144,7 @@ html.ready .rv{opacity:1}
     <button class="sound rv" id="soundToggle" type="button" aria-pressed="false" aria-label="Play background music" title="Play music">▶</button>
   </header>
 
-  <div class="pill rv">Pick a container ↓</div>
+  <div class="pill rv" aria-hidden="true">Pick a container ↓</div>
   <div class="eyebrow rv">ANKIT PANDEY · DEVELOPER PORTFOLIO · 2026</div>
 
   <div class="card" id="card" aria-live="polite"></div>
@@ -624,6 +626,7 @@ function syncNav(){
   document.querySelectorAll('#menu button').forEach(x=>x.setAttribute('aria-pressed', String(state.open?.id===x.dataset.id)));
 }
 async function request(b){
+  pillEl.classList.add('done');
   if(state.busy){ state.pending=b; return; }
   state.busy=true;
   try{ await handle(b); } finally { state.busy=false; syncNav(); }
