@@ -84,10 +84,46 @@ a{color:inherit;text-decoration:none}
 #menu button[aria-pressed="true"]{background:#fff;color:#1F2E5C}
 #menu button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 
+/* loading screen */
+.loader{display:none}
+html.js .loader{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:var(--bg);transition:opacity .5s ease,visibility 0s .5s}
+html.ready .loader{opacity:0;visibility:hidden}
+.ld-rail{width:160px;height:3px;border-radius:2px;background:rgba(255,255,255,.55);position:relative}
+.ld-box{position:absolute;top:12px;left:0;width:38px;height:20px;border-radius:2px;background:#1F2E5C;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);animation:ld 1.3s cubic-bezier(.65,0,.35,1) infinite alternate}
+.ld-box::before{content:"";position:absolute;left:50%;top:-12px;width:2px;height:12px;margin-left:-1px;background:rgba(255,255,255,.85)}
+@keyframes ld{to{left:122px}}
+.loader p{font-weight:800;font-size:11px;letter-spacing:.24em;text-transform:uppercase}
+
+/* cargo manifest: progress + quick access to every container */
+.manifest{position:absolute;z-index:5;right:max(20px,calc(36*var(--n)) + env(safe-area-inset-right));bottom:max(12px,calc(20*var(--n)) + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.mf-h{display:flex;gap:12px;font-weight:800;font-size:max(11px,calc(10*var(--n)));letter-spacing:.24em;text-transform:uppercase}
+.mf-h b{font-weight:800;opacity:.75}
+.manifest ol{list-style:none;display:flex}
+.mf-b{width:26px;height:26px;display:grid;place-items:center;border-radius:4px;position:relative}
+.mf-b::before{content:"";width:16px;height:11px;border-radius:2px;background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9);transition:background .25s,transform .25s}
+.mf-b.seen::before{background:var(--sw);box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
+.mf-b:hover::before{transform:translateY(-3px)}
+.mf-b:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.mf-b::after{content:attr(data-name);position:absolute;bottom:calc(100% + 4px);right:0;padding:3px 7px;border-radius:3px;background:#1F2E5C;font-weight:800;font-size:10px;letter-spacing:.14em;white-space:nowrap;opacity:0;transform:translateY(3px);transition:opacity .15s,transform .15s;pointer-events:none}
+.mf-b:hover::after,.mf-b:focus-visible::after{opacity:1;transform:none}
+.mf-stamp{margin-top:4px;padding:5px 10px;border:2px solid #fff;border-radius:4px;font-weight:900;font-size:11px;letter-spacing:.18em;text-transform:uppercase;transform:rotate(-4deg)}
+.mf-stamp:hover{background:rgba(255,255,255,.15)}
+.mf-stamp:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.mf-stamp.pop{animation:stamp .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{from{transform:rotate(-4deg) scale(1.9);opacity:0}to{transform:rotate(-4deg) scale(1);opacity:1}}
+@media (max-width:699px){
+  .eyebrow{display:none}
+  .manifest{right:50%;transform:translateX(50%);bottom:calc(14px + env(safe-area-inset-bottom));flex-direction:row;align-items:center;gap:8px}
+  .mf-h span{display:none}
+  .mf-stamp{position:absolute;bottom:calc(100% + 8px);left:50%;margin:0;white-space:nowrap;transform:translateX(-50%) rotate(-4deg)}
+  @keyframes stamp{from{transform:translateX(-50%) rotate(-4deg) scale(1.9);opacity:0}to{transform:translateX(-50%) rotate(-4deg) scale(1);opacity:1}}
+  .mf-b::after{right:50%;transform:translate(50%,3px)}.mf-b:hover::after,.mf-b:focus-visible::after{transform:translate(50%,0)}
+}
+
 /* entrance guard */
 html.js .rv{opacity:0}
 html.ready .rv{opacity:1}
-@media (prefers-reduced-motion:reduce){html.js .rv{opacity:1}.card>*{transition:none}}
+@media (prefers-reduced-motion:reduce){html.js .rv{opacity:1}.card>*{transition:none}.ld-box{animation:none;left:61px}.mf-stamp.pop{animation:none}}
 
 /* small screens: stacked nav */
 @media (max-width:699px){
@@ -127,10 +163,11 @@ html.ready .rv{opacity:1}
 .sound{appearance:none;width:38px;height:38px;padding:0;display:grid;place-items:center;border:1px solid rgba(255,255,255,.7);border-radius:50%;background:rgba(31,46,92,.12);color:#fff;font:700 17px/1 Manrope,system-ui,sans-serif;cursor:pointer;transition:background .2s,opacity .2s}
 .sound:hover{background:rgba(31,46,92,.28)}.sound:focus-visible{outline:2px solid #fff;outline-offset:3px}
 </style>
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('ready')},8000)</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
+<div class="loader" id="loader" aria-hidden="true"><div class="ld-rail"><div class="ld-box"></div></div><p>Unloading cargo…</p></div>
 <main class="stage" id="top">
   <h1 class="sr">Ankit Pandey — Full-Stack Developer</h1>
   <div class="word" aria-hidden="true"><span class="rv" id="word">ANKIT</span></div>
@@ -146,6 +183,12 @@ html.ready .rv{opacity:1}
 
   <div class="pill rv" aria-hidden="true">Pick a container ↓</div>
   <div class="eyebrow rv">ANKIT PANDEY · DEVELOPER PORTFOLIO · 2026</div>
+
+  <aside class="manifest rv" aria-label="Cargo manifest">
+    <div class="mf-h"><span>Manifest</span><b id="mfCount">0/7</b></div>
+    <ol id="mfList"></ol>
+    <button class="mf-stamp" id="mfStamp" type="button" hidden>All clear ✓ Say hello →</button>
+  </aside>
 
   <div class="card" id="card" aria-live="polite"></div>
   <audio id="bgMusic" src="gta_san_andreas.mp3" preload="none" loop></audio>
@@ -263,8 +306,29 @@ function slab(w,h,d,mats){
   m.castShadow=true; m.receiveShadow=true; return m;
 }
 
+/* ---------- ISO 6346 container codes (owner ANKU, real check digit) ---------- */
+function isoCode(def){
+  const n=parseInt(def.card.eb,10)||0, code='ANKU'+String(n).padStart(6,'0');
+  const val=c=>{ if(/\d/.test(c)) return +c; let v=10; for(let k=65;k<c.charCodeAt(0);k++){ v++; if(v%11===0) v++; } return v; };
+  let sum=0; [...code].forEach((c,i)=>sum+=val(c)*2**i);
+  return {owner:'ANKU', serial:String(n).padStart(6,'0'), check:sum%11%10};
+}
+function endTexture(def, w, h){
+  const cw=512, ch=Math.round(512*h/w), cv=document.createElement('canvas'); cv.width=cw; cv.height=ch;
+  const x=cv.getContext('2d'), c=isoCode(def), u=ch/10;
+  x.fillStyle=def.ink; x.strokeStyle=def.ink; x.globalAlpha=.82; x.textBaseline='alphabetic';
+  const px=cw*.12;
+  x.font=`900 ${u*1.55}px "Archivo X"`; x.fillText(c.owner, px, u*2.6);
+  x.font=`800 ${u*1.05}px Manrope`; const sw=x.measureText(c.serial+' ').width; x.fillText(c.serial, px, u*4.1);
+  x.lineWidth=u*.14; x.strokeRect(px+sw-u*.15, u*3.05, u*.95, u*1.35); x.fillText(String(c.check), px+sw+u*.08, u*4.1);
+  x.font=`800 ${u*.8}px Manrope`; x.fillText('22G1', px, u*5.4);
+  x.globalAlpha=.6; x.font=`700 ${u*.46}px Manrope`;
+  ['MAX. GROSS  30,480 KG','TARE           2,220 KG','CU. CAP.       33.2 M³'].forEach((t,i)=>x.fillText(t, px, u*(7+i*.72)));
+  const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t;
+}
+
 /* ---------- label texture ---------- */
-function labelTexture(lines, ink, L, H){
+function labelTexture(lines, ink, L, H, code){
   const cw=1024, ch=Math.round(1024*H/L), cv=document.createElement('canvas');
   cv.width=cw; cv.height=ch; const x=cv.getContext('2d');
   let fs = ch*(lines.length>1?.27:.3);
@@ -276,35 +340,36 @@ function labelTexture(lines, ink, L, H){
   x.fillStyle=ink; x.textBaseline='alphabetic';
   const lh=fs*.9, total=lh*lines.length, top=(ch-total)/2+fs*.76;
   lines.forEach((l,i)=>x.fillText(l, cw*.075, top+i*lh));
+  if(code){ x.globalAlpha=.62; x.font=`800 ${ch*.07}px Manrope`; x.textAlign='right'; x.fillText(code, cw*.925, ch*.9); x.globalAlpha=1; x.textAlign='left'; }
   const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t;
 }
 
 /* ---------- container ---------- */
 function makeContainer(def){
   const {L,H,D}=SIZES[def.size]; const T=4;
-  const g=new THREE.Group();
+  const g=new THREE.Group(), body=new THREE.Group(); g.add(body);
   const out=def.color, inn=C.inside;
   const oL=paint(out,L), oD=paint(out,D), oLh=paint(out,L,true);
   const iL=paint(inn,L), iD=paint(inn,D), iLh=paint(inn,L,true);
   const flat=plain(out,.55);
   // back wall (+z face is inside)
-  const back=slab(L,H,T,[flat,flat,flat,flat,iL,oL]); back.position.z=-D/2+T/2; g.add(back);
+  const back=slab(L,H,T,[flat,flat,flat,flat,iL,oL]); back.position.z=-D/2+T/2; body.add(back);
   // roof (-y inside) and floor (+y inside)
-  const roof=slab(L,T,D,[flat,flat,oLh,iLh,flat,flat]); roof.position.y=H/2-T/2; g.add(roof);
-  const flr=slab(L,T,D,[flat,flat,iLh,oLh,flat,flat]); flr.position.y=-H/2+T/2; g.add(flr);
+  const roof=slab(L,T,D,[flat,flat,oLh,iLh,flat,flat]); roof.position.y=H/2-T/2; body.add(roof);
+  const flr=slab(L,T,D,[flat,flat,iLh,oLh,flat,flat]); flr.position.y=-H/2+T/2; body.add(flr);
   // ends
-  const endL=slab(T,H,D,[iD,oD,flat,flat,flat,flat]); endL.position.x=-L/2+T/2; g.add(endL);
-  const endR=slab(T,H,D,[oD,iD,flat,flat,flat,flat]); endR.position.x=L/2-T/2; g.add(endR);
+  const endL=slab(T,H,D,[iD,oD,flat,flat,flat,flat]); endL.position.x=-L/2+T/2; body.add(endL);
+  const endR=slab(T,H,D,[oD,iD,flat,flat,flat,flat]); endR.position.x=L/2-T/2; body.add(endR);
   // frame: corner posts + rails (slightly proud)
   const fr=plain(new THREE.Color(out).multiplyScalar(.9).getStyle(),.45), F=7;
   for(const sx of [-1,1]) for(const sz of [-1,1]){
-    const p=slab(F,H+1,F,fr); p.position.set(sx*(L/2-F/2+.5),0,sz*(D/2-F/2+.5)); g.add(p);
+    const p=slab(F,H+1,F,fr); p.position.set(sx*(L/2-F/2+.5),0,sz*(D/2-F/2+.5)); body.add(p);
   }
   for(const sy of [-1,1]) for(const sz of [-1,1]){
-    const r=slab(L+1,F,F,fr); r.position.set(0,sy*(H/2-F/2+.5),sz*(D/2-F/2+.5)); g.add(r);
+    const r=slab(L+1,F,F,fr); r.position.set(0,sy*(H/2-F/2+.5),sz*(D/2-F/2+.5)); body.add(r);
   }
   for(const sx of [-1,1]) for(const sy of [-1,1]){
-    const r=slab(F,F,D+1,fr); r.position.set(sx*(L/2-F/2+.5),sy*(H/2-F/2+.5),0); g.add(r);
+    const r=slab(F,F,D+1,fr); r.position.set(sx*(L/2-F/2+.5),sy*(H/2-F/2+.5),0); body.add(r);
   }
   // doors: two half-panels on the front, hinged at the outer corners
   const dW=L/2-F, dH=H-2*F;
@@ -317,19 +382,23 @@ function makeContainer(def){
     for(const f of [.32,.72]){ for(const z of [-T/2-1.6]){
       const b=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,dH*.92,8),barM); b.position.set(-side*dW*f,0,z); b.castShadow=true; pivot.add(b);
     }}
-    g.add(pivot); return pivot;
+    body.add(pivot); return pivot;
   };
   const doorL=mkDoor(-1), doorR=mkDoor(1);
   // label decal across the closed front
-  const lt=labelTexture(def.label, def.ink, L, H);
+  const iso=isoCode(def); const lt=labelTexture(def.label, def.ink, L, H, `${iso.owner} ${iso.serial} ${iso.check}`);
   const label=new THREE.Mesh(new THREE.PlaneGeometry(L-2*F, H-2*F), new THREE.MeshStandardMaterial({map:lt, transparent:true, roughness:.6, metalness:0, polygonOffset:true, polygonOffsetFactor:-2}));
-  label.position.z=D/2-F/2+T/2+2.2; g.add(label);
+  label.position.z=D/2-F/2+T/2+2.2; body.add(label);
+  // stencilled code on the end that faces the camera
+  const eSide=def.rot[1]<0?1:-1;
+  const endDecal=new THREE.Mesh(new THREE.PlaneGeometry(D-2*F, H-2*F), new THREE.MeshStandardMaterial({map:endTexture(def,D-2*F,H-2*F), transparent:true, roughness:.6, metalness:0, polygonOffset:true, polygonOffsetFactor:-2}));
+  endDecal.position.x=eSide*(L/2+.6); endDecal.rotation.y=eSide*Math.PI/2; body.add(endDecal);
 
   g.traverse(o=>{ o.userData.box=def; });
   const homeP=new THREE.Vector3(def.pos[0],-def.pos[1],def.pos[2]);
   const homeQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(def.rot[0],def.rot[1],def.rot[2],'XYZ'));
   g.position.copy(homeP); g.quaternion.copy(homeQ);
-  Object.assign(def,{g,L,H,D,F,T,doorL,doorR,labelMesh:label,homeP,homeQ,open:0});
+  Object.assign(def,{g,body,L,H,D,F,T,doorL,doorR,labelMesh:label,homeP,homeQ,open:0,hv:0});
   scene.add(g); return def;
 }
 
@@ -445,6 +514,35 @@ function layout(){
   updateCrane();
 }
 
+/* ---------- crane sound effects: synthesised, only while sound is on ---------- */
+const SFX=(()=>{
+  let ctx=null, out=null, on=false, hum=null;
+  const init=()=>{ if(ctx) return; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; ctx=new AC(); out=ctx.createGain(); out.gain.value=.6; out.connect(ctx.destination); };
+  const noise=d=>{ const b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*d),ctx.sampleRate), a=b.getChannelData(0); for(let i=0;i<a.length;i++) a[i]=Math.random()*2-1; const n=ctx.createBufferSource(); n.buffer=b; return n; };
+  return {
+    enable(v){ init(); if(!ctx) return; on=v; if(v) ctx.resume(); else this.humStop(); },
+    clunk(v=1){ if(!on) return; const t=ctx.currentTime;
+      const o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine'; o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(45,t+.2);
+      g.gain.setValueAtTime(.5*v,t); g.gain.exponentialRampToValueAtTime(.001,t+.28); o.connect(g).connect(out); o.start(t); o.stop(t+.3);
+      const n=noise(.09), f=ctx.createBiquadFilter(), ng=ctx.createGain(); f.type='bandpass'; f.frequency.value=2200; f.Q.value=1.4;
+      ng.gain.setValueAtTime(.28*v,t); ng.gain.exponentialRampToValueAtTime(.001,t+.09); n.connect(f).connect(ng).connect(out); n.start(t); },
+    creak(d=.4, opening=true){ if(!on) return; const t=ctx.currentTime;
+      const o=ctx.createOscillator(), l=ctx.createOscillator(), lg=ctx.createGain(), f=ctx.createBiquadFilter(), g=ctx.createGain();
+      o.type='sawtooth'; o.frequency.setValueAtTime(opening?170:250,t); o.frequency.linearRampToValueAtTime(opening?250:160,t+d);
+      l.frequency.value=24; lg.gain.value=26; l.connect(lg).connect(o.frequency);
+      f.type='bandpass'; f.frequency.value=950; f.Q.value=7;
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.06,t+.05); g.gain.linearRampToValueAtTime(0,t+d);
+      o.connect(f).connect(g).connect(out); o.start(t); l.start(t); o.stop(t+d+.05); l.stop(t+d+.05); },
+    humStart(){ if(!on||hum) return; const t=ctx.currentTime;
+      const o=ctx.createOscillator(), o2=ctx.createOscillator(), f=ctx.createBiquadFilter(), g=ctx.createGain();
+      o.type='sawtooth'; o.frequency.value=58; o2.type='square'; o2.frequency.value=116.5; f.type='lowpass'; f.frequency.value=320;
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.05,t+.12);
+      o.connect(f); o2.connect(f); f.connect(g).connect(out); o.start(t); o2.start(t); hum={o,o2,g}; },
+    humStop(){ if(!hum||!ctx) return; const t=ctx.currentTime, h=hum; hum=null;
+      h.g.gain.cancelScheduledValues(t); h.g.gain.setValueAtTime(h.g.gain.value,t); h.g.gain.linearRampToValueAtTime(0,t+.15); h.o.stop(t+.2); h.o2.stop(t+.2); }
+  };
+})();
+
 /* ---------- tiny tween engine ---------- */
 const tweens=[];
 const E={
@@ -515,13 +613,16 @@ async function pickUp(b){
   const a=attachPoint(b);
   // travel along the rail, cable stays short
   const x0=state.trolleyX, d=Math.abs(a.x-x0);
+  SFX.humStart();
   if(d>1) await tween(.22+d/2600, t=>{ state.trolleyX=x0+(a.x-x0)*t; }, E.inOutCubic);
   // lower the cable onto the container
   const topY=V.railY-TROLLEY_DROP, L0=state.cableLen, L1=Math.max(10, topY-a.y-SPREADER_H);
   await tween(.36, t=>{ state.cableLen=L0+(L1-L0)*t; }, E.outQuad);
+  SFX.humStop();
   await wait(.08);
   // hoist: measured 0.55 s ease-out-quad
   state.held=b;
+  SFX.clunk(.7);
   castShadows(b,false);
   settleDependents(b);
   const p0=b.homeP.clone(), q0=b.homeQ.clone(), q1=targetQuat();
@@ -539,6 +640,7 @@ async function pickUp(b){
   cardEl.scrollTop=0; cardEl.classList.remove('scrolled');
   requestAnimationFrame(()=>cardEl.classList.toggle('scrollable',cardEl.scrollHeight>cardEl.clientHeight+4));
   setTimeout(()=>cardEl.classList.add('on'), REDUCED?0:150);
+  SFX.creak(.45,true);
   await tween(.42, t=>setDoors(b,t), E.outCubic);
 }
 /* containers resting on others settle down when their support is lifted,
@@ -559,7 +661,7 @@ function settleDependents(b){
     d.dropped=true;
     setTimeout(()=>{
       tween(.38, t=>{ d.g.position.lerpVectors(p0,p,t); d.g.quaternion.slerpQuaternions(q0,q,t); }, E.inQuad)
-        .then(()=>tween(.18, t=>{ d.g.position.y=p.y+Math.sin(t*Math.PI)*(1-t)*4; }, t=>t));
+        .then(()=>{ SFX.clunk(.4); return tween(.18, t=>{ d.g.position.y=p.y+Math.sin(t*Math.PI)*(1-t)*4; }, t=>t); });
     }, REDUCED?0:120);
   }
 }
@@ -592,6 +694,7 @@ function swingOut(b){
 async function closeAndLower(b, continueToNext=false){
   cardEl.classList.remove('on','scrollable','scrolled');
   pillEl.classList.remove('away');
+  SFX.creak(.2,false);
   await tween(.17, t=>setDoors(b,1-t), E.inQuad);
   await wait(.06);
   const p0=b.g.position.clone(), q0=b.g.quaternion.clone(), s0=b.g.scale.x, sy0=b.g.scale.y;
@@ -604,18 +707,21 @@ async function closeAndLower(b, continueToNext=false){
   // little landing bounce
   if(!continueToNext) await tween(.2, t=>{ b.g.position.y=b.homeP.y+Math.sin(t*Math.PI)*(1-t)*5; }, t=>t);
   b.g.position.copy(b.homeP);
+  SFX.clunk(1);
   castShadows(b,true);
   state.held=null;
   if(!continueToNext){
     const topY=V.railY-TROLLEY_DROP, L0=topY-attachPoint(b).y-SPREADER_H;
     state.cableLen=L0;
+    SFX.humStart();
     await tween(.3, t=>{ state.cableLen=L0+(118-L0)*t; }, E.outQuad);
+    SFX.humStop();
   }
 }
 async function handle(b){
   if(state.open===b){ await closeAndLower(b); state.open=null; return; }
   if(state.open){ const o=state.open; state.open=null; await closeAndLower(o,true); }
-  await pickUp(b); state.open=b;
+  await pickUp(b); state.open=b; markSeen(b);
 }
 /* top links and keyboard menu reflect the open container */
 function syncNav(){
@@ -650,7 +756,9 @@ function hit(e){
   const h=ray.intersectObjects(CONTAINERS.map(b=>b.g),true)[0];
   return h?h.object.userData.box:null;
 }
-canvas.addEventListener('pointermove',e=>{ canvas.style.cursor=hit(e)?'pointer':'default'; });
+const HOOK=`url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'><path d='M15 2v9' stroke='#1F2E5C' stroke-width='5' stroke-linecap='round'/><path d='M15 2v9' stroke='#fff' stroke-width='2.5' stroke-linecap='round'/><path d='M15 11c-4.5 0-7 3-7 6.5S11 24 15 24s7-2.5 7-5.5' fill='none' stroke='#1F2E5C' stroke-width='5' stroke-linecap='round'/><path d='M15 11c-4.5 0-7 3-7 6.5S11 24 15 24s7-2.5 7-5.5' fill='none' stroke='#fff' stroke-width='2.5' stroke-linecap='round'/></svg>")}") 15 3, pointer`;
+canvas.addEventListener('pointermove',e=>{ const h=hit(e); canvas.style.cursor=h?HOOK:'default'; state.hover=e.pointerType==='mouse'?h:null; });
+canvas.addEventListener('pointerleave',()=>{ state.hover=null; });
 canvas.addEventListener('click',e=>{ const b=hit(e); if(b) request(b); });
 
 /* keyboard access */
@@ -664,6 +772,28 @@ MENU_ORDER.map(id=>CONTAINERS.find(b=>b.id===id)).forEach(b=>{
   const bt=document.createElement('button'); bt.type='button'; bt.textContent=b.label.join(' '); bt.setAttribute('aria-pressed','false'); bt.dataset.id=b.id;
   bt.addEventListener('click',()=>request(b)); menu.appendChild(bt);
 });
+/* ---------- cargo manifest ---------- */
+const MF_KEY='ankit-manifest';
+let seen; try{ seen=new Set(JSON.parse(localStorage.getItem(MF_KEY)||'[]').filter(id=>CONTAINERS.some(c=>c.id===id))); }catch{ seen=new Set(); }
+const mfList=document.getElementById('mfList'), mfCount=document.getElementById('mfCount'), mfStamp=document.getElementById('mfStamp'), mfBtns=new Map();
+MENU_ORDER.forEach(id=>{
+  const b=CONTAINERS.find(c=>c.id===id), li=document.createElement('li'), bt=document.createElement('button');
+  bt.type='button'; bt.className='mf-b'; bt.style.setProperty('--sw', b.color); bt.dataset.name=b.label.join(' ');
+  bt.addEventListener('click',()=>request(b)); li.appendChild(bt); mfList.appendChild(li); mfBtns.set(id,bt);
+});
+function syncManifest(){
+  mfBtns.forEach((bt,id)=>{ const on=seen.has(id); bt.classList.toggle('seen',on); bt.setAttribute('aria-label', `Open ${bt.dataset.name}${on?' (inspected)':''}`); });
+  mfCount.textContent=`${seen.size}/${CONTAINERS.length}`;
+  mfStamp.hidden=seen.size<CONTAINERS.length;
+}
+function markSeen(b){
+  if(seen.has(b.id)) return;
+  seen.add(b.id); try{ localStorage.setItem(MF_KEY, JSON.stringify([...seen])); }catch{}
+  syncManifest(); if(seen.size===CONTAINERS.length){ mfStamp.classList.add('pop'); SFX.clunk(.6); }
+}
+mfStamp.addEventListener('click',()=>{ const h=CONTAINERS.find(c=>c.id==='hello'); if(state.open!==h) request(h); });
+syncManifest();
+
 layout();
 addEventListener('resize', layout);
 
@@ -678,6 +808,7 @@ function frame(now){
     state.open.g.quaternion.identity();
   }
   if(state.held && state.swing){ swingQ.setFromAxisAngle(zAxis,state.swing); state.held.g.quaternion.copy(targetQuat()).multiply(swingQ); }
+  for(const b of CONTAINERS){ const want=(!REDUCED && state.hover===b && !state.held && state.open!==b && !b.dropped)?1:0; b.hv+=(want-b.hv)*.16; b.body.position.y=b.hv*6; b.body.rotation.z=b.hv*.014; }
   updateCrane();
   renderer.render(scene,camera);
   requestAnimationFrame(frame);
@@ -691,9 +822,9 @@ const bgMusic=document.getElementById('bgMusic');
 bgMusic.volume=.28;
 soundButton.addEventListener('click',async()=>{
   if(bgMusic.paused){
-    try{await bgMusic.play();soundButton.textContent='Ⅱ';soundButton.setAttribute('aria-pressed','true');soundButton.setAttribute('aria-label','Pause background music');soundButton.title='Pause music'}
-    catch{soundButton.textContent='▶';soundButton.setAttribute('aria-label','Play background music')}
-  }else{bgMusic.pause();soundButton.textContent='▶';soundButton.setAttribute('aria-pressed','false');soundButton.setAttribute('aria-label','Play background music');soundButton.title='Play music'}
+    try{SFX.enable(true);await bgMusic.play();soundButton.textContent='Ⅱ';soundButton.setAttribute('aria-pressed','true');soundButton.setAttribute('aria-label','Pause background music');soundButton.title='Pause music'}
+    catch{SFX.enable(false);soundButton.textContent='▶';soundButton.setAttribute('aria-label','Play background music')}
+  }else{bgMusic.pause();SFX.enable(false);soundButton.textContent='▶';soundButton.setAttribute('aria-pressed','false');soundButton.setAttribute('aria-label','Play background music');soundButton.title='Play music'}
 });
 bgMusic.addEventListener('ended',()=>{soundButton.textContent='▶';soundButton.setAttribute('aria-pressed','false');soundButton.setAttribute('aria-label','Play background music');soundButton.title='Play music'});
 
