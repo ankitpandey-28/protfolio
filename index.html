@@ -76,7 +76,7 @@ a{color:inherit;text-decoration:none}
 /* first-visit hint only: gone for good once a container has been opened */
 .pill.done{opacity:0!important;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
 /* instruction sits just above the pile it refers to */
-.pill{left:50%;right:auto;transform:translateX(-50%);top:calc(var(--pileTop,50vh) - 62*var(--n))}
+.pill{left:50%;right:auto;transform:translateX(-50%);top:calc(var(--rail) + 14*var(--n))}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 /* keyboard menu: hidden until focused, then shown as labelled pills */
 #menu:focus-within{z-index:6;left:max(20px,calc(36*var(--n)) + env(safe-area-inset-left));bottom:calc(64*var(--n) + env(safe-area-inset-bottom));width:auto;height:auto;margin:0;clip:auto;clip-path:none;overflow:visible;display:flex;flex-wrap:wrap;gap:8px;white-space:normal}
@@ -634,19 +634,11 @@ async function request(b){
 }
 document.querySelectorAll('[data-box]').forEach(link=>link.addEventListener('click',e=>{
   e.preventDefault(); const box=CONTAINERS.find(b=>b.id===link.dataset.box); if(box) request(box);
-  history.replaceState(null,'',link.getAttribute('href'));
 }));
-/* #work, #about, #process, #contact open their container on load and on hash change */
-const HASH_BOX={work:'work',about:'about',process:'process',experience:'process',contact:'hello',hello:'hello',kit:'kit',toolkit:'kit',do:'do',archive:'archive'};
-function openFromHash(){
-  const box=CONTAINERS.find(b=>b.id===HASH_BOX[location.hash.slice(1).toLowerCase()]);
-  if(box && state.open!==box) request(box);
-}
-addEventListener('hashchange', openFromHash);
 /* Escape or the logo closes the open container */
 addEventListener('keydown',e=>{ if(e.key==='Escape' && state.open) request(state.open); });
 document.querySelector('.logo').addEventListener('click',e=>{
-  e.preventDefault(); history.replaceState(null,'','#top'); if(state.open) request(state.open);
+  e.preventDefault(); if(state.open) request(state.open);
 });
 
 /* ---------- picking ---------- */
@@ -674,7 +666,6 @@ MENU_ORDER.map(id=>CONTAINERS.find(b=>b.id===id)).forEach(b=>{
 });
 layout();
 addEventListener('resize', layout);
-setTimeout(openFromHash, REDUCED?0:900);
 
 const swingQ=new THREE.Quaternion(), zAxis=new THREE.Vector3(0,0,1);
 function frame(now){
